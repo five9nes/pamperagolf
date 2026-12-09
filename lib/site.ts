@@ -8,8 +8,8 @@ export const run = {
   phase: "in-production" as "preorder" | "in-production",
   /** Production began (2026-12-08). Every design is being made in full, five covers each. */
   started: "December 8",
-  /** Committed ship date for the first run: two weeks from the start of production. */
-  shipBy: "December 22",
+  /** Committed ship date for the first run (moved up from December 22 on 2026-12-08). */
+  shipBy: "December 18",
   /** Buy button label per phase. */
   get buyLabel() {
     return this.phase === "preorder" ? "Pre-order" : "Add to bag";
@@ -102,7 +102,7 @@ export const production = {
       body: `Since ${run.started}, every cover in the run is being cut, lined and finished by hand. Order now and yours is made with it.`,
       state: "now",
     },
-    { step: "Ships", body: `By ${run.shipBy}, from Queens, New York. We'll email you a tracking link.`, state: "next" },
+    { step: "Ships", body: `By ${run.shipBy}. We'll email you a tracking link.`, state: "next" },
   ],
 } as const;
 

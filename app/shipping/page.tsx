@@ -40,7 +40,6 @@ const sections: { title: string; body: React.ReactNode[] }[] = [
     title: "Shipping",
     body: [
       "Shipping is free on every order. We ship within the United States only for now.",
-      "Orders ship from Queens, New York.",
     ],
   },
   {
