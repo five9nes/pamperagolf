@@ -5,7 +5,8 @@ import { AddToCart } from "@/components/product/add-to-cart";
 import { Gallery } from "@/components/product/gallery";
 import { ProductGrid } from "@/components/product/product-grid";
 import { commerce } from "@/lib/commerce";
-import { materials, preorder, site } from "@/lib/site";
+import { ProductionTimeline } from "@/components/production-timeline";
+import { materials, preorder, run, site } from "@/lib/site";
 
 export async function generateStaticParams() {
   const products = await commerce.getCollectionProducts();
@@ -73,29 +74,46 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
               <span className="mx-1.5" aria-hidden>/</span>
               <span aria-current="page">{product.title}</span>
             </nav>
-            <span className="chip">{product.availableForSale ? site.collection.eyebrow : "Fully reserved"}</span>
+            <span className="chip">
+              {!product.availableForSale
+                ? run.phase === "in-production"
+                  ? "Sold out · Waitlist open"
+                  : "Fully reserved"
+                : run.phase === "in-production"
+                  ? "In production"
+                  : site.collection.eyebrow}
+            </span>
             <h1 className="display mt-4 text-[2.5rem] sm:text-[3rem]">{product.title}</h1>
             {product.subtitle && <p className="mt-2 text-[14px] text-muted">{product.subtitle}</p>}
 
             <div className="mt-5">
-              <AddToCart title={product.title} variants={product.variants} />
+              <AddToCart title={product.title} handle={product.handle} variants={product.variants} />
             </div>
 
-            <section aria-labelledby="preorder-title" className="mt-8 rounded-xl bg-tile/60 p-5">
-              <h2 id="preorder-title" className="label text-[11px]">
-                How pre-order works
-              </h2>
-              <ol className="mt-4 space-y-3.5">
-                {preorder.steps.map(([step, body], i) => (
-                  <li key={step} className="grid grid-cols-[1.75rem_1fr] text-[13px] leading-relaxed">
-                    <span className="label pt-0.5 text-[11px] text-coral-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                    <p>
-                      <span className="font-medium">{step}.</span> <span className="text-muted">{body}</span>
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            {run.phase === "in-production" ? (
+              <section aria-labelledby="production-title" className="mt-8 rounded-xl bg-tile/60 p-5">
+                <h2 id="production-title" className="label text-[11px]">
+                  Where the run stands
+                </h2>
+                <ProductionTimeline className="mt-4" />
+              </section>
+            ) : (
+              <section aria-labelledby="preorder-title" className="mt-8 rounded-xl bg-tile/60 p-5">
+                <h2 id="preorder-title" className="label text-[11px]">
+                  How pre-order works
+                </h2>
+                <ol className="mt-4 space-y-3.5">
+                  {preorder.steps.map(([step, body], i) => (
+                    <li key={step} className="grid grid-cols-[1.75rem_1fr] text-[13px] leading-relaxed">
+                      <span className="label pt-0.5 text-[11px] text-coral-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                      <p>
+                        <span className="font-medium">{step}.</span> <span className="text-muted">{body}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
 
             <div
               className="mt-8 space-y-3 text-[13px] leading-relaxed"
@@ -111,8 +129,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[hand
             </ul>
 
             <p className="mt-6 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
-              Each cut is released once — {site.edition.driver} driver covers and {site.edition.fairway} fairway wood
-              covers. When the cloth is gone, the run is over.{" "}
+              Each run is five covers — {site.edition.driver} driver and {site.edition.fairway} fairway wood. When
+              they&rsquo;re gone, the run is over.{" "}
               <Link href="/shipping" className="text-ink underline underline-offset-4">
                 Shipping &amp; returns
               </Link>

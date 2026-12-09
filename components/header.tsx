@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { lockScroll } from "@/lib/motion";
-import { site } from "@/lib/site";
+import { run, site } from "@/lib/site";
 import { CartButton } from "./cart/cart-button";
 import { Mark, Wordmark } from "./logo";
 
@@ -85,6 +85,20 @@ export function Header() {
         backing ? (dark ? "bg-coal/80 backdrop-blur-md" : "bg-paper/80 backdrop-blur-md") : "bg-transparent"
       }`}
     >
+      {run.phase === "in-production" && (
+        <Link
+          href="/#in-production"
+          className="label flex h-7 items-center justify-center gap-2 bg-coral px-4 text-[10px] text-ink"
+        >
+          <span className="relative flex size-1.5" aria-hidden>
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-ink opacity-50 motion-reduce:hidden" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-ink" />
+          </span>
+          <span>
+            {site.collection.title} · First run in production<span className="max-sm:hidden"> · Ships by {run.shipBy}</span>
+          </span>
+        </Link>
+      )}
       <div className="container-page grid min-h-14 grid-cols-[1fr_auto] items-start gap-4 py-4 md:min-h-16 md:grid-cols-12 md:pt-5">
         <Link href="/" aria-label={`${site.name} — home`} className="flex items-center gap-2 md:col-span-3">
           <Mark className="h-5 w-auto text-coral" />

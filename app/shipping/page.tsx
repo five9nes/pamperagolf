@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { preorder, site } from "@/lib/site";
+import { preorder, run, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
@@ -17,15 +17,25 @@ const email = (
 );
 
 const sections: { title: string; body: React.ReactNode[] }[] = [
-  {
-    title: "Pre-order",
-    body: [
-      `Every cover is sold on pre-order. Each design is made in runs of five — ${site.edition.driver} driver and ${site.edition.fairway} fairway wood covers — and once all five in a run are reserved, the cloth is cut and the covers are made by hand.`,
-      `Production starts by ${preorder.deadline} at the latest, whether or not a run has filled, so no one waits on a run that never completes.`,
-      "Most orders arrive in about 3–4 weeks. We'll email you when your run goes into production, and again with a tracking link when it ships.",
-      "If we can't ship within the stated time, we'll email you before it lapses with a new date and the option to cancel for a full refund.",
-    ],
-  },
+  run.phase === "in-production"
+    ? {
+        title: "Production",
+        body: [
+          `The first run went into production on ${run.started}. Every design is being made in full — ${site.edition.driver} driver and ${site.edition.fairway} fairway wood covers each — cut, lined and finished by hand.`,
+          `Covers still available ship with the run, by ${run.shipBy}. We'll email you a tracking link when yours ships.`,
+          "When a size sells out, you can join the waitlist on its product page and we'll write before the next run opens.",
+          "If we can't ship by the stated date, we'll email you before it lapses with a new date and the option to cancel for a full refund.",
+        ],
+      }
+    : {
+        title: "Pre-order",
+        body: [
+          `Every cover is sold on pre-order. Each design is made in runs of five — ${site.edition.driver} driver and ${site.edition.fairway} fairway wood covers — and once all five in a run are reserved, the cloth is cut and the covers are made by hand.`,
+          `Production starts by ${preorder.deadline} at the latest, whether or not a run has filled, so no one waits on a run that never completes.`,
+          "Most orders arrive in about 3–4 weeks. We'll email you when your run goes into production, and again with a tracking link when it ships.",
+          "If we can't ship within the stated time, we'll email you before it lapses with a new date and the option to cancel for a full refund.",
+        ],
+      },
   {
     title: "Shipping",
     body: [
@@ -36,7 +46,7 @@ const sections: { title: string; body: React.ReactNode[] }[] = [
   {
     title: "Editions",
     body: [
-      `Each design is released once, in an edition of five — ${site.edition.driver} driver covers and ${site.edition.fairway} fairway wood covers. When an edition sells through, it isn't remade.`,
+      `Each design is made in runs of five — ${site.edition.driver} driver covers and ${site.edition.fairway} fairway wood covers. A run is never added to once it sells through. Whether a design comes back for another run depends on the cloth; the waitlist hears first.`,
     ],
   },
   {

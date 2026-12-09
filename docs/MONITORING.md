@@ -9,7 +9,8 @@ Alerts go to the ntfy topic in `NTFY_TOPIC` (on `NTFY_SERVER`, default https://n
 | Checkout works | Same route every 15 min: creates a cart via the Storefront API and checks the Shopify store isn't password-protected | Urgent push when down, normal push when back up |
 | New orders | Shopify "Order creation" webhook → `/api/revalidate` | High-priority push per order (order number, items, total; no customer details) |
 | Daily summary | `/api/monitor/digest` at 14:00 UTC (9am New York in winter, 10am in summer) | Low-priority push: orders, revenue, uptime, load times |
-| Traffic | Vercel Web Analytics; custom events `Pre-order` and `Checkout` | Dashboard only |
+| Traffic | Vercel Web Analytics; custom events `Pre-order` (every add-to-bag, name kept for continuity), `Checkout` and `Waitlist` | Dashboard only |
+| Waitlist | Sold-out sizes show a sign-up form; each entry is saved to Blob under `waitlist/<product>/` | Low-priority push per sign-up (product and size only) |
 
 History (check state, per-day stats, orders) is kept as JSON in the private Blob store
 `pamperagolf-monitor` under `monitor/`.
@@ -27,4 +28,5 @@ History (check state, per-day stats, orders) is kept as JSON in the private Blob
 curl -H "Authorization: Bearer $CRON_SECRET" "https://www.pamperagolf.com/api/monitor/check?test"   # test push
 curl -H "Authorization: Bearer $CRON_SECRET" https://www.pamperagolf.com/api/monitor/check          # run checks
 curl -H "Authorization: Bearer $CRON_SECRET" https://www.pamperagolf.com/api/monitor/digest         # send summary
+curl -H "Authorization: Bearer $CRON_SECRET" -o waitlist.csv https://www.pamperagolf.com/api/waitlist   # download waitlist
 ```

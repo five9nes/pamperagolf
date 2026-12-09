@@ -9,7 +9,7 @@ import { Motion } from "@/components/motion";
 import { Preloader, introScript } from "@/components/preloader";
 import { PreviewBanner } from "@/components/preview-banner";
 import { commerce } from "@/lib/commerce";
-import { site } from "@/lib/site";
+import { run, site } from "@/lib/site";
 import "./globals.css";
 
 const sans = Inter_Tight({
@@ -64,7 +64,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           {/* Sits above the footer, which is revealed from underneath as the page ends.
               overflow-x-clip keeps tilted reveals from widening the page on mobile without breaking sticky. */}
-          <main id="main" className="relative z-10 overflow-x-clip bg-paper pt-14 md:pt-24">
+          <main
+            id="main"
+            className={`relative z-10 overflow-x-clip bg-paper ${
+              run.phase === "in-production" ? "pt-[5.25rem] md:pt-[7.75rem]" : "pt-14 md:pt-24"
+            }`}
+          >
             {children}
           </main>
           <Footer />

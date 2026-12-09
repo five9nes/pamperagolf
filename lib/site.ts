@@ -1,3 +1,21 @@
+/**
+ * Where the current run stands. Flip `phase` and the copy across the site follows:
+ *   preorder      — covers reserved ahead; production starts when a run fills or by the deadline
+ *   in-production — the run is being made; remaining covers can still be ordered and ship with it
+ * Sold-out sizes offer a waitlist for the next run in every phase.
+ */
+export const run = {
+  phase: "in-production" as "preorder" | "in-production",
+  /** Production began (2026-12-08). Every design is being made in full, five covers each. */
+  started: "December 8",
+  /** Committed ship date for the first run: two weeks from the start of production. */
+  shipBy: "December 22",
+  /** Buy button label per phase. */
+  get buyLabel() {
+    return this.phase === "preorder" ? "Pre-order" : "Add to bag";
+  },
+};
+
 export const site = {
   name: "Pampera",
   tagline: "The loom before the links",
@@ -12,7 +30,8 @@ export const site = {
   },
   /** Every cut is released as one edition: 3 driver covers + 2 fairway wood covers. */
   edition: { driver: 3, fairway: 2 },
-  leadTime: "Pre-order — ships in about 3–4 weeks",
+  /** Short delivery line for the footer, menu, cart and buy button. Follows `run.phase`. */
+  leadTime: run.phase === "preorder" ? "Pre-order — ships in about 3–4 weeks" : `In production — ships by ${run.shipBy}`,
   shipping: "Free shipping within the US",
 } as const;
 
@@ -60,12 +79,9 @@ export function editionSizeFor(size: string): number | undefined {
   return undefined;
 }
 
-/**
- * Every cover is sold on pre-order: a run is made once all five covers in it are reserved.
- * Shared copy for the product page, shipping page and cart.
- */
+/** Shared copy for the product page, home page and shipping page, per phase. */
 export const preorder = {
-  /** Production starts on this date at the latest, whether or not every run has filled. */
+  /** Production started on this date at the latest, whether or not every run had filled. */
   deadline: "November 30",
   steps: [
     ["Reserve", "Pre-order now to claim one of the five covers in this run. You pay today."],
@@ -74,6 +90,19 @@ export const preorder = {
       "As soon as all five are reserved — and by November 30 at the latest, full or not — the cloth is cut and every cover is made by hand.",
     ],
     ["It ships", "Most orders arrive in about 3–4 weeks. We'll email you when your run goes into production."],
+  ],
+} as const;
+
+export const production = {
+  /** Timeline on the product page and home page; `done` steps are ticked, `now` is highlighted. */
+  steps: [
+    { step: "Woven", body: "The cloth came off the looms in Argentina and was counted, length by length.", state: "done" },
+    {
+      step: "Cut and made",
+      body: `Since ${run.started}, every cover in the run is being cut, lined and finished by hand. Order now and yours is made with it.`,
+      state: "now",
+    },
+    { step: "Ships", body: `By ${run.shipBy}, from Queens, New York. We'll email you a tracking link.`, state: "next" },
   ],
 } as const;
 

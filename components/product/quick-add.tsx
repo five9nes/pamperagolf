@@ -4,7 +4,7 @@ import { track } from "@vercel/analytics";
 import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import type { Variant } from "@/lib/commerce/types";
-import { sizeOf } from "@/lib/site";
+import { run, sizeOf } from "@/lib/site";
 
 /** "+" on a product tile: pick a size and add without leaving the grid. */
 export function QuickAdd({ title, variants }: { title: string; variants: Variant[] }) {
@@ -17,7 +17,7 @@ export function QuickAdd({ title, variants }: { title: string; variants: Variant
   return (
     <div className="absolute inset-x-3 bottom-3 flex flex-col items-end gap-2">
       {open && (
-        <div className="flex w-full gap-1.5" role="group" aria-label={`Pre-order ${title}`}>
+        <div className="flex w-full gap-1.5" role="group" aria-label={`${run.buyLabel} ${title}`}>
           {variants.map((variant) => {
             const inCart = cart?.lines.find((l) => l.merchandise.id === variant.id)?.quantity ?? 0;
             const full = variant.quantityAvailable !== null && inCart >= variant.quantityAvailable;
@@ -47,7 +47,7 @@ export function QuickAdd({ title, variants }: { title: string; variants: Variant
       <button
         type="button"
         aria-expanded={open}
-        aria-label={open ? "Close size options" : `Pre-order ${title}`}
+        aria-label={open ? "Close size options" : `${run.buyLabel} ${title}`}
         onClick={() => setOpen((o) => !o)}
         className="grid size-9 place-items-center rounded-full bg-paper/90 text-lg leading-none backdrop-blur-sm transition-colors duration-300 hover:bg-coral"
       >

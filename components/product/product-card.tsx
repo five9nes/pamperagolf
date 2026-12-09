@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/commerce/types";
 import { formatMoney } from "@/lib/format";
-import { editionProgress, sizeOf } from "@/lib/site";
+import { editionProgress, run, sizeOf } from "@/lib/site";
 import { QuickAdd } from "./quick-add";
 
 function status(product: Product): string {
+  if (run.phase === "in-production") return product.availableForSale ? "In production" : "Sold out · Waitlist";
   if (!product.availableForSale) return "Fully reserved";
   const edition = editionProgress(product.variants);
   if (!edition || edition.reserved === 0) return "Pre-order";

@@ -5,9 +5,10 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import type { Variant } from "@/lib/commerce/types";
 import { formatMoney, stockLabel } from "@/lib/format";
-import { editionProgress, editionSizeFor, preorder, site, sizeGuide, sizeOf } from "@/lib/site";
+import { editionProgress, editionSizeFor, preorder, run, site, sizeGuide, sizeOf } from "@/lib/site";
+import { Waitlist } from "./waitlist";
 
-export function AddToCart({ title, variants }: { title: string; variants: Variant[] }) {
+export function AddToCart({ title, handle, variants }: { title: string; handle: string; variants: Variant[] }) {
   const { add, cart } = useCart();
   const [selectedId, setSelectedId] = useState(
     () => (variants.find((v) => v.availableForSale) ?? variants[0])?.id,
@@ -59,14 +60,21 @@ export function AddToCart({ title, variants }: { title: string; variants: Varian
   const guide = sizeGuide[size];
   const stock = stockLabel(selected.quantityAvailable, editionSizeFor(size));
   const edition = editionProgress(variants);
-  const label = !selected.availableForSale
-    ? `${size} — Reserved`
+  const inProduction = run.phase === "in-production";
+  const soldOut = !selected.availableForSale;
+  const label = soldOut
+    ? `${size} — Sold out`
     : atLimit
       ? "All remaining are in your cart"
       : isPending
-        ? "Reserving…"
-        : "Pre-order";
+        ? inProduction
+          ? "Adding…"
+          : "Reserving…"
+        : run.buyLabel;
+  // No sticky buy bar while the waitlist stands in for the button.
+  const bar = showBar && !soldOut;
   const onAdd = () => {
+    // Event name kept as "Pre-order" so the analytics history stays continuous.
     track("Pre-order", { product: title, size, from: "product page" });
     startTransition(async () => void (await add(selected.id)));
   };
@@ -109,9 +117,9 @@ export function AddToCart({ title, variants }: { title: string; variants: Varian
         <div className="mt-6">
           <div className="label flex items-baseline justify-between text-[11px]">
             <span>
-              Edition · {edition.reserved} of {edition.total} reserved
+              {inProduction ? "Run" : "Edition"} · {edition.reserved} of {edition.total} {inProduction ? "claimed" : "reserved"}
             </span>
-            {stock && <span className="text-muted">{selected.availableForSale ? `${size}: ${stock}` : `${size}: reserved`}</span>}
+            {stock && <span className="text-muted">{soldOut ? `${size}: sold out` : `${size}: ${stock}`}</span>}
           </div>
           <div
             className="mt-2 grid gap-1"
@@ -120,32 +128,44 @@ export function AddToCart({ title, variants }: { title: string; variants: Varian
             aria-valuemin={0}
             aria-valuemax={edition.total}
             aria-valuenow={edition.reserved}
-            aria-label="Covers reserved in this edition"
+            aria-label={inProduction ? "Covers claimed in this run" : "Covers reserved in this edition"}
           >
             {Array.from({ length: edition.total }, (_, i) => (
               <span key={i} className={`h-1.5 rounded-full ${i < edition.reserved ? "bg-coral" : "bg-line"}`} />
             ))}
           </div>
           <p className="mt-2 text-[12px] text-muted">
-            {edition.reserved >= edition.total
-              ? "This run is fully reserved and in production."
-              : `Production starts when all ${edition.total} are reserved, or ${preorder.deadline} at the latest.`}
+            {inProduction
+              ? edition.reserved >= edition.total
+                ? "This run is spoken for. Join the waitlist for the next one."
+                : `In production now. Order today and yours ships with the run by ${run.shipBy}.`
+              : edition.reserved >= edition.total
+                ? "This run is fully reserved and in production."
+                : `Production starts when all ${edition.total} are reserved, or ${preorder.deadline} at the latest.`}
           </p>
         </div>
       )}
 
-      <button ref={mainButton} type="button" disabled={!canAdd || isPending} onClick={onAdd} className="btn mt-5 w-full">
-        {label}
-      </button>
-      <p className="mt-3 text-center text-[12px] text-muted">
-        {site.leadTime} · {site.shipping}
-      </p>
+      {soldOut ? (
+        <div className="mt-5">
+          <Waitlist product={title} handle={handle} size={size} />
+        </div>
+      ) : (
+        <>
+          <button ref={mainButton} type="button" disabled={!canAdd || isPending} onClick={onAdd} className="btn mt-5 w-full">
+            {label}
+          </button>
+          <p className="mt-3 text-center text-[12px] text-muted">
+            {site.leadTime} · {site.shipping}
+          </p>
+        </>
+      )}
 
       <div
-        aria-hidden={!showBar}
-        inert={!showBar}
+        aria-hidden={!bar}
+        inert={!bar}
         className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 backdrop-blur transition-transform duration-300 ${
-          showBar ? "translate-y-0" : "translate-y-full"
+          bar ? "translate-y-0" : "translate-y-full"
         }`}
       >
         <div className="container-page flex h-16 items-center justify-between gap-4">
