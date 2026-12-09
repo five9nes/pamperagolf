@@ -87,7 +87,7 @@ export function Header() {
     >
       {run.phase === "in-production" && (
         <Link
-          href="/#in-production"
+          href="/shop"
           className="label flex h-7 items-center justify-center gap-2 bg-coral px-4 text-[10px] text-ink"
         >
           <span className="relative flex size-1.5" aria-hidden>

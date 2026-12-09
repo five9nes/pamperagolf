@@ -5,7 +5,6 @@ import { InstagramStrip } from "@/components/instagram-strip";
 import { Mark } from "@/components/logo";
 import { ProductGrid } from "@/components/product/product-grid";
 import { commerce } from "@/lib/commerce";
-import { ProductionTimeline } from "@/components/production-timeline";
 import { clothSpec, preorder, run, site } from "@/lib/site";
 import heroImage from "@/public/images/lifestyle/hero.jpg";
 import wallPair from "@/public/images/lifestyle/wall-pair.jpg";
@@ -16,9 +15,6 @@ import grassPair from "@/public/images/lifestyle/campaign-31.jpg";
 import skyline from "@/public/images/lifestyle/campaign-228.jpg";
 import stoneWall from "@/public/images/lifestyle/campaign-60.jpg";
 import raised from "@/public/images/lifestyle/campaign-316.jpg";
-// Stock photography (Unsplash License), not our looms: Mick Haupt and Sofie D. Credited on the page.
-import offTheLoom from "@/public/images/production/off-the-loom.jpg";
-import warpAndYarn from "@/public/images/production/warp-and-yarn.jpg";
 
 /** A rounded photo frame whose image drifts inside it on scroll. */
 function Frame({ src, alt, sizes, className = "" }: { src: StaticImageData; alt: string; sizes: string; className?: string }) {
@@ -50,57 +46,6 @@ const course = [
   { src: stoneWall, alt: "Two bags dressed in Pampera covers against a stone wall above the course", wide: true },
   { src: raised, alt: "A golfer holds a headcover up against the sky", wide: false },
 ];
-
-/** The run is being made: what's happening, where it stands, and the way in. */
-function InProduction() {
-  return (
-    <section id="in-production" aria-labelledby="production-title" className="container-page scroll-mt-28 pt-24 md:pt-36">
-      <div className="grid gap-4 border-b border-line pb-6 md:grid-cols-12 md:items-end">
-        <p className="label text-muted md:col-span-3 md:pb-2">
-          In production
-          <br />
-          Since {run.started}
-        </p>
-        <h2 id="production-title" data-reveal="lines" className="display text-[2.75rem] md:col-span-9 md:text-[5.25rem]">
-          The first run is off the loom and on the <span className="accent">bench.</span>
-        </h2>
-      </div>
-
-      <div className="mt-10 grid gap-12 md:mt-14 md:grid-cols-12 md:gap-6">
-        <figure className="md:col-span-7">
-          <Frame
-            src={offTheLoom}
-            alt="Brown wool woven in a diamond pattern, coming off the loom beneath pale warp threads"
-            sizes="(min-width: 768px) 58vw, 92vw"
-            className="aspect-[3/2]"
-          />
-        </figure>
-        <div className="md:col-span-4 md:col-start-9">
-          <p data-reveal="up" className="text-[15px] leading-relaxed text-muted">
-            Every {site.collection.title} design is being made in full — five covers each, cut from cloth counted length
-            by length, then lined and finished by hand. A few covers are still unclaimed. Order one now and it&rsquo;s
-            made with the run, shipping by {run.shipBy}.
-          </p>
-          <ProductionTimeline className="mt-8 border-t border-line pt-6" />
-          <Link href="/shop" className="btn mt-8">
-            Shop what&rsquo;s left
-          </Link>
-          <div className="mt-12 hidden md:block">
-            <Frame
-              src={warpAndYarn}
-              alt="Cream yarn gathered on the beam of a dark wooden loom"
-              sizes="25vw"
-              className="aspect-[3/2]"
-            />
-          </div>
-          <p className="mt-3 text-[11px] text-dim">
-            Photos: Mick Haupt, Sofie D. / Unsplash
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default async function Home() {
   const products = await commerce.getCollectionProducts();
@@ -226,8 +171,6 @@ export default async function Home() {
           </div>
         </section>
       </div>
-
-      {run.phase === "in-production" && <InProduction />}
 
       {/* The collection, in a ruled catalogue grid. */}
       <section className="container-page pt-16 md:pt-24" aria-labelledby="collection-title">
