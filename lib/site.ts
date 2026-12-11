@@ -123,3 +123,18 @@ export const completeTheSet = {
   percent: 15,
   path: "/set",
 } as const;
+
+/*
+ * Friends & family offer, shared privately by link. The code lives in Shopify (Discounts):
+ * 20% off the order, start/end dates matching the window below. Shopify's end date is what
+ * actually stops the code; `ends` here only switches the page to "offer ended". Keep in sync.
+ */
+export const friendsAndFamily = {
+  code: "FAMILIA-HPKMK",
+  percent: 20,
+  path: "/familia-92rsc8fq",
+  starts: "2026-12-10T00:00:00-05:00",
+  /** Five days: December 10–14, through 11:59 pm Eastern. */
+  ends: "2026-12-14T23:59:59-05:00",
+  endsLabel: "December 14",
+} as const;

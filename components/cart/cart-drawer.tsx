@@ -126,7 +126,7 @@ export function CartDrawer() {
           {cart.discountCodes.map((d) => (
             <p key={d.code} className="mt-2 flex justify-between gap-4 text-[12px]">
               <span className="label">Code {d.code}</span>
-              <span className="text-muted">Comes off at checkout</span>
+              <span className="text-muted">{d.applicable ? "Comes off at checkout" : "Not valid for this bag"}</span>
             </p>
           ))}
           <p className="mt-1 text-[12px] text-muted">{site.shipping}. Tax calculated at checkout. {site.leadTime}.</p>
