@@ -157,6 +157,8 @@ export const referrals = {
   creators: {
     // Cat Ong (@missongstergolfs), Montreal. Added 2026-12-15.
     catong: "CATONG15",
+    // SBS social account. Added 2026-12-15.
+    sbs: "SBS15",
   } as Record<string, string>,
 };
 
