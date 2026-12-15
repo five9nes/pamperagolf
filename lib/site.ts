@@ -32,7 +32,7 @@ export const site = {
   edition: { driver: 3, fairway: 2 },
   /** Short delivery line for the footer, menu, cart and buy button. Follows `run.phase`. */
   leadTime: run.phase === "preorder" ? "Pre-order — ships in about 3–4 weeks" : `In production — ships by ${run.shipBy}`,
-  shipping: "Free shipping within the US",
+  shipping: "Free US shipping · Ships to Canada",
 } as const;
 
 /** Fit notes per size, keyed by the Shopify "Size" option value. */
@@ -138,4 +138,16 @@ export const friendsAndFamily = {
   /** Five days: December 10–14, through 11:59 pm Eastern. */
   ends: "2026-12-14T23:59:59-05:00",
   endsLabel: "December 14",
+} as const;
+
+/*
+ * Creator offer, shared privately by link with influencers we work with. The code lives in
+ * Shopify (Discounts → Amount off order): 25% off, one use per customer, no end date.
+ * Set `open` to false to close the page; also deactivate the code in Shopify. Keep in sync.
+ */
+export const creators = {
+  code: "CREADOR-JLMR6",
+  percent: 25,
+  path: "/creadores-y7fshzrz",
+  open: true,
 } as const;

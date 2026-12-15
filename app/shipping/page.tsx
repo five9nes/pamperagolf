@@ -3,7 +3,7 @@ import { preorder, run, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Shipping & Returns",
-  description: "Lead times, US shipping, and returns for handmade Pampera headcovers.",
+  description: "Lead times, shipping to the US and Canada, and returns for handmade Pampera headcovers.",
   alternates: { canonical: "/shipping" },
 };
 
@@ -39,7 +39,8 @@ const sections: { title: string; body: React.ReactNode[] }[] = [
   {
     title: "Shipping",
     body: [
-      "Shipping is free on every order. We ship within the United States only for now.",
+      "Shipping is free on every order within the United States.",
+      "We also ship to Canada. The shipping rate, and any duties and import taxes, are shown at checkout before you pay, so nothing is due on delivery.",
     ],
   },
   {
