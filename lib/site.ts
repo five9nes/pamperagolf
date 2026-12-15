@@ -148,15 +148,15 @@ export const friendsAndFamily = {
  *
  * Creators also get a code for their audience: arriving through their link puts it in the bag,
  * and an order using the code counts for them even without the link. Each code lives in Shopify
- * (Discounts → Amount off order): 10% off, no end date. Add a creator here AND in Shopify.
+ * (Discounts → Amount off order): 15% off, one use per customer, no end date. Add a creator here AND in Shopify.
  */
 export const referrals = {
   goal: 5,
-  creatorPercent: 10,
+  creatorPercent: 15,
   /** src (lowercase, the bit after ?src=) → the creator's audience code. */
   creators: {
     // Cat Ong (@missongstergolfs), Montreal. Added 2026-12-15.
-    catong: "CATONG10",
+    catong: "CATONG15",
   } as Record<string, string>,
 };
 
