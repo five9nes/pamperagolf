@@ -2,7 +2,19 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { PRODUCTS_TAG } from "@/lib/commerce/shopify";
-import { type OrderRecord, notify, nyDate, orderPath, readJson, usd, writeJson } from "@/lib/monitor";
+import {
+  type OrderRecord,
+  type ReferralRecord,
+  listJson,
+  notify,
+  nyDate,
+  orderPath,
+  readJson,
+  referralPath,
+  usd,
+  writeJson,
+} from "@/lib/monitor";
+import { referralFor, referrals } from "@/lib/site";
 
 /*
  * Shopify webhook target. Point the product, collection and inventory webhooks here
@@ -20,6 +32,9 @@ type ShopifyOrder = {
   total_price: string;
   currency: string;
   line_items: { title: string; variant_title: string | null; quantity: number }[];
+  /** Cart attributes; `src` comes from a referral link. */
+  note_attributes?: { name: string; value: string }[];
+  discount_codes?: { code: string }[];
 };
 
 async function handleOrder(order: ShopifyOrder) {
@@ -43,7 +58,41 @@ async function handleOrder(order: ShopifyOrder) {
       .join("\n"),
     priority: 4,
     tags: ["tada"],
-    click: `https://admin.shopify.com/store/${(process.env.SHOPIFY_STORE_DOMAIN ?? "").split(".")[0]}/orders/${order.id}`,
+    click: adminOrderUrl(order.id),
+  });
+  await creditReferral(order, record);
+}
+
+const adminOrderUrl = (id: number) =>
+  `https://admin.shopify.com/store/${(process.env.SHOPIFY_STORE_DOMAIN ?? "").split(".")[0]}/orders/${id}`;
+
+/** Credits the order to whoever's link or creator code brought it in, and tells us at the goal. */
+async function creditReferral(order: ShopifyOrder, record: OrderRecord) {
+  const codes = (order.discount_codes ?? []).map((d) => d.code);
+  const src = referralFor(order.note_attributes?.find((a) => a.name === "src")?.value, codes);
+  if (!src) return;
+  const entry: ReferralRecord = {
+    src,
+    order: order.name,
+    id: order.id,
+    covers: record.items,
+    total: record.total,
+    currency: record.currency,
+    codes,
+    at: record.at,
+  };
+  await writeJson(referralPath(src, order.id), entry);
+  const all = await listJson<ReferralRecord>(`referrals/${src}/`);
+  // listJson can lag a fresh write; make sure this order is counted once.
+  const covers = all.filter((r) => r.id !== order.id).reduce((n, r) => n + r.covers, 0) + entry.covers;
+  const before = covers - entry.covers;
+  const reached = before < referrals.goal && covers >= referrals.goal;
+  await notify({
+    title: reached ? `${src} reached ${referrals.goal} covers — free cover earned` : `Referral: ${src}`,
+    message: `${order.name} · ${entry.covers} cover${entry.covers === 1 ? "" : "s"} · ${covers} of ${referrals.goal} so far`,
+    priority: reached ? 5 : 3,
+    tags: [reached ? "trophy" : "link"],
+    click: adminOrderUrl(order.id),
   });
 }
 export async function POST(request: Request) {

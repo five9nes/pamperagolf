@@ -2,21 +2,35 @@
 
 import { cookies } from "next/headers";
 import { commerce, type Cart } from "./commerce";
-
-const CART_COOKIE = "pampera_cart";
-/** A code picked up from a link (e.g. /set) before there's a cart to put it on. */
-const DISCOUNT_COOKIE = "pampera_discount";
+import { CART_COOKIE, DISCOUNT_COOKIE, SRC_COOKIE, cookieOptions } from "./cookies";
 
 export type CartResult = { cart: Cart | null; error?: string };
 
 async function saveCartId(cartId: string) {
-  (await cookies()).set(CART_COOKIE, cartId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
+  (await cookies()).set(CART_COOKIE, cartId, cookieOptions);
+}
+
+/*
+ * Puts what the visitor's link carried onto the bag: who sent them (?src, as a cart attribute
+ * that reaches the order) and any code waiting in a cookie. Never blocks the bag on failure.
+ */
+async function withReferral(cart: Cart): Promise<Cart> {
+  const jar = await cookies();
+  const src = jar.get(SRC_COOKIE)?.value;
+  const code = jar.get(DISCOUNT_COOKIE)?.value;
+  let next = cart;
+  try {
+    if (src && next.attributes.find((a) => a.key === "src")?.value !== src) {
+      const others = next.attributes.filter((a) => a.key !== "src" && a.value !== null) as { key: string; value: string }[];
+      next = await commerce.setAttributes(next.id, [...others, { key: "src", value: src }]);
+    }
+    if (code && !next.discountCodes.some((d) => d.code.toUpperCase() === code)) {
+      next = await commerce.setDiscountCodes(next.id, [...next.discountCodes.map((d) => d.code), code]);
+    }
+  } catch (error) {
+    console.error("Referral sync failed", error);
+  }
+  return next;
 }
 
 export async function readCart(): Promise<Cart | null> {
@@ -33,7 +47,7 @@ export async function readCart(): Promise<Cart | null> {
 async function run(mutate: (cartId: string | undefined) => Promise<Cart>): Promise<CartResult> {
   const cartId = (await cookies()).get(CART_COOKIE)?.value;
   try {
-    const cart = await mutate(cartId);
+    const cart = await withReferral(await mutate(cartId));
     await saveCartId(cart.id);
     return { cart };
   } catch (error) {
@@ -59,13 +73,7 @@ export async function applyDiscount(code: string): Promise<CartResult> {
   const normalized = code.trim().toUpperCase();
   if (!/^[A-Z0-9_-]{3,40}$/.test(normalized)) return { cart: await readCart() };
   const jar = await cookies();
-  jar.set(DISCOUNT_COOKIE, normalized, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
+  jar.set(DISCOUNT_COOKIE, normalized, cookieOptions);
   const cart = await readCart();
   if (!cart || cart.discountCodes.some((d) => d.code.toUpperCase() === normalized)) return { cart };
   return run(async (cartId) =>

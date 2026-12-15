@@ -61,6 +61,8 @@ export type Cart = {
   lines: CartLine[];
   /** Codes on the cart. `applicable` can stay false until checkout, e.g. for codes limited to returning customers. */
   discountCodes: { code: string; applicable: boolean }[];
+  /** Cart attributes; they show on the Shopify order under Additional details. */
+  attributes: { key: string; value: string | null }[];
 };
 
 export interface CommerceProvider {
@@ -74,4 +76,6 @@ export interface CommerceProvider {
   removeFromCart(cartId: string, lineIds: string[]): Promise<Cart>;
   /** Replaces the cart's discount codes; they carry through to Shopify checkout. */
   setDiscountCodes(cartId: string, codes: string[]): Promise<Cart>;
+  /** Replaces the cart's attributes. */
+  setAttributes(cartId: string, attributes: { key: string; value: string }[]): Promise<Cart>;
 }

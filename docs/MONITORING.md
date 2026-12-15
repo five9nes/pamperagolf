@@ -30,3 +30,18 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://www.pamperagolf.com/api/mon
 curl -H "Authorization: Bearer $CRON_SECRET" https://www.pamperagolf.com/api/monitor/digest         # send summary
 curl -H "Authorization: Bearer $CRON_SECRET" -o waitlist.csv https://www.pamperagolf.com/api/waitlist   # download waitlist
 ```
+
+## Referral links
+
+Any link with `?src=<name>` (e.g. `https://www.pamperagolf.com/?src=jake`) is remembered for 30 days
+and put on the cart, so it shows on the Shopify order under **Additional details → src**. Whoever's
+link sells `referrals.goal` covers (5) earns a free cover. Creators listed in `referrals.creators`
+(`lib/site.ts`) also get a 10% audience code: their link puts it in the bag, and an order that uses
+the code counts for them even without the link. Each creator code must also exist in Shopify.
+
+Each credited order sends a push ("Referral: jake · 3 of 5 so far"); reaching the goal sends a
+high-priority one. Tally as CSV (add `?orders=1` for one row per order, to check refunds):
+
+    curl -H "Authorization: Bearer $CRON_SECRET" https://www.pamperagolf.com/api/referrals
+
+Production only (needs Blob and ntfy). Orders are counted when placed; refunds aren't subtracted.

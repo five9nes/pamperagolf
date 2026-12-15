@@ -41,6 +41,7 @@ const cartFragment = /* GraphQL */ `
     checkoutUrl
     totalQuantity
     discountCodes { code applicable }
+    attributes { key value }
     cost { subtotalAmount { ${moneyFields} } }
     lines(first: 50) {
       nodes {
@@ -101,6 +102,7 @@ function reshapeCart(c: ShopifyCart): Cart {
     subtotal: c.cost.subtotalAmount,
     lines: c.lines.nodes,
     discountCodes: c.discountCodes,
+    attributes: c.attributes,
   };
 }
 
@@ -138,7 +140,7 @@ export function createShopifyProvider(opts: {
   }
 
   async function cartMutation(
-    name: "cartCreate" | "cartLinesAdd" | "cartLinesUpdate" | "cartLinesRemove" | "cartDiscountCodesUpdate",
+    name: "cartCreate" | "cartLinesAdd" | "cartLinesUpdate" | "cartLinesRemove" | "cartDiscountCodesUpdate" | "cartAttributesUpdate",
     signature: string,
     args: string,
     variables: Record<string, unknown>,
@@ -216,6 +218,14 @@ export function createShopifyProvider(opts: {
         "$cartId: ID!, $discountCodes: [String!]",
         "cartId: $cartId, discountCodes: $discountCodes",
         { cartId, discountCodes },
+      ),
+
+    setAttributes: (cartId, attributes) =>
+      cartMutation(
+        "cartAttributesUpdate",
+        "$cartId: ID!, $attributes: [AttributeInput!]!",
+        "cartId: $cartId, attributes: $attributes",
+        { cartId, attributes },
       ),
 
     addToCart: (cartId, lines) =>

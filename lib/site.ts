@@ -140,14 +140,33 @@ export const friendsAndFamily = {
   endsLabel: "December 14",
 } as const;
 
+
 /*
- * Creator offer, shared privately by link with influencers we work with. The code lives in
- * Shopify (Discounts → Amount off order): 25% off, one use per customer, no end date.
- * Set `open` to false to close the page; also deactivate the code in Shopify. Keep in sync.
+ * Referral links. Any link to the site with ?src=<name> (e.g. pamperagolf.com/?src=jake) is
+ * remembered for 30 days and rides along to Shopify on the order (Additional details → src).
+ * Whoever's link sells `goal` covers earns a free cover; GET /api/referrals has the tally.
+ *
+ * Creators also get a code for their audience: arriving through their link puts it in the bag,
+ * and an order using the code counts for them even without the link. Each code lives in Shopify
+ * (Discounts → Amount off order): 10% off, no end date. Add a creator here AND in Shopify.
  */
-export const creators = {
-  code: "CREADOR-JLMR6",
-  percent: 25,
-  path: "/creadores-y7fshzrz",
-  open: true,
-} as const;
+export const referrals = {
+  goal: 5,
+  creatorPercent: 10,
+  /** src (lowercase, the bit after ?src=) → the creator's audience code. */
+  creators: {} as Record<string, string>,
+};
+
+/** Cleans a ?src value; null if it isn't a usable name. */
+export function cleanSrc(raw: string | null | undefined) {
+  const src = (raw ?? "").trim().toLowerCase();
+  return /^[a-z0-9_-]{1,40}$/.test(src) ? src : null;
+}
+
+/** Whose sale an order is: its link first, then a creator code it used. */
+export function referralFor(src: string | null | undefined, codes: string[]) {
+  const fromLink = cleanSrc(src);
+  if (fromLink) return fromLink;
+  const used = new Set(codes.map((c) => c.toUpperCase()));
+  return Object.entries(referrals.creators).find(([, code]) => used.has(code.toUpperCase()))?.[0] ?? null;
+}

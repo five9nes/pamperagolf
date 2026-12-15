@@ -78,6 +78,19 @@ export const emptyDay = (): DayStats => ({ site: { total: 0, ok: 0, latencies: [
 export type OrderRecord = { id: number; name: string; total: number; currency: string; items: number; at: string };
 export const orderPath = (date: string, id: number) => `monitor/orders/${date}/${id}.json`;
 
+/** An order credited to a referral link or creator code. See `referrals` in lib/site.ts. */
+export type ReferralRecord = {
+  src: string;
+  order: string;
+  id: number;
+  covers: number;
+  total: number;
+  currency: string;
+  codes: string[];
+  at: string;
+};
+export const referralPath = (src: string, id: number) => `referrals/${src}/${id}.json`;
+
 // ── Misc ──────────────────────────────────────────────────────────────────────
 
 /** YYYY-MM-DD in New York, where the business runs. */
