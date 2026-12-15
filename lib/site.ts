@@ -154,7 +154,10 @@ export const referrals = {
   goal: 5,
   creatorPercent: 10,
   /** src (lowercase, the bit after ?src=) → the creator's audience code. */
-  creators: {} as Record<string, string>,
+  creators: {
+    // Cat Ong (@missongstergolfs), Montreal. Added 2026-12-15.
+    catong: "CATONG10",
+  } as Record<string, string>,
 };
 
 /** Cleans a ?src value; null if it isn't a usable name. */
